@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Interactive Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #f94144;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Main content */
+        main {
+            padding: 2rem 0;
+        }
+
+        .welcome-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .welcome-text h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .welcome-text p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .date-time {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .date-time #current-date {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .date-time #current-time {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Stats Cards */
+        .stats-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card:nth-child(1) {
+            border-top: 5px solid var(--primary);
+        }
+
+        .stat-card:nth-child(2) {
+            border-top: 5px solid var(--success);
+        }
+
+        .stat-card:nth-child(3) {
+            border-top: 5px solid var(--warning);
+        }
+
+        .stat-card:nth-child(4) {
+            border-top: 5px solid var(--accent);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background-color: var(--primary);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background-color: var(--success);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background-color: var(--warning);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background-color: var(--accent);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .positive {
+            color: #2ecc71;
+        }
+
+        .negative {
+            color: var(--danger);
+        }
+
+        /* Charts */
+        .charts-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1100px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .chart-title {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Interactive Section */
+        .interactive-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .interactive-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .interactive-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tasks-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+
+        .task-item:hover {
+            background-color: #f9f9f9;
+            padding-left: 10px;
+            border-radius: 8px;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .task-checkbox.checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .task-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .task-text {
+            flex: 1;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: var(--gray);
+        }
+
+        .delete-task {
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .delete-task:hover {
+            color: var(--danger);
+            background-color: #ffeaea;
+        }
+
+        .add-task {
+            display: flex;
+            margin-top: 1.5rem;
+            gap: 10px;
+        }
+
+        .add-task input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .add-task input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .add-task button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .add-task button:hover {
+            background-color: var(--secondary);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle-title {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            text-align: center;
+        }
+
+        .theme-toggle {
+            width: 80px;
+            height: 40px;
+            background-color: #e0e0e0;
+            border-radius: 50px;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+            margin: 1.5rem 0;
+        }
+
+        .theme-toggle.active {
+            background-color: var(--primary);
+        }
+
+        .toggle-slider {
+            width: 34px;
+            height: 34px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle.active .toggle-slider {
+            transform: translateX(40px);
+        }
+
+        .theme-icon {
+            font-size: 1.2rem;
+        }
+
+        .theme-text {
+            color: var(--gray);
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.3rem;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>DashboardPro</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="active"><i class="fas fa-home"></i> Home</a>
+                <a href="#"><i class="fas fa-chart-bar"></i> Analytics</a>
+                <a href="#"><i class="fas fa-users"></i> Users</a>
+                <a href="#"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div class="welcome-card">
+                <div class="welcome-text">
+                    <h1>Welcome back, Admin!</h1>
+                    <p>Here's what's happening with your dashboard today.</p>
+                </div>
+                <div class="date-time">
+                    <div id="current-date">Loading...</div>
+                    <div id="current-time">00:00:00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <h2 class="section-title"><i class="fas fa-chart-pie"></i> Key Metrics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-value">2,847</div>
+                    <div class="stat-label">Total Sales</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12.5% from last month</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value">5,263</div>
+                    <div class="stat-label">Active Users</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8.2% from last week</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="stat-value">92.4%</div>
+                    <div class="stat-label">Performance</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>1.3% from yesterday</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-value">$12,548</div>
+                    <div class="stat-label">Revenue</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>15.7% from last month</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Analytics Overview</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Monthly Sales</h3>
+                    <canvas id="salesChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Traffic Sources</h3>
+                    <canvas id="trafficChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Section -->
+        <section class="interactive-section">
+            <h2 class="section-title"><i class="fas fa-tasks"></i> Task Manager</h2>
+            <div class="interactive-container">
+                <div class="tasks-container">
+                    <div class="tasks-header">
+                        <h3>Today's Tasks</h3>
+                        <span id="task-count">4 tasks</span>
+                    </div>
+                    <ul class="task-list" id="task-list">
+                        <li class="task-item">
+                            <div class="task-checkbox checked"></div>
+                            <div class="task-text completed">Review quarterly sales report</div>
+                            <div class="delete-task"><i class="fas fa-times"></i></div>
+                        </li>
+                        <li class="task-item">
+                            <div class="task-checkbox"></div>
+                            <div class="task-text">Update dashboard charts</div>
+                            <div class="delete-task"><i class="fas fa-times"></i></div>
+                        </li>
+                        <li class="task-item">
+                            <div class="task-checkbox checked"></div>
+                            <div class="task-text completed">Team meeting at 2:00 PM</div>
+                            <div class="delete-task"><i class="fas fa-times"></i></div>
+                        </li>
+                        <li class="task-item">
+                            <div class="task-checkbox"></div>
+                            <div class="task-text">Prepare presentation for stakeholders</div>
+                            <div class="delete-task"><i class="fas fa-times"></i></div>
+                        </li>
+                    </ul>
+                    <div class="add-task">
+                        <input type="text" id="new-task-input" placeholder="Add a new task...">
+                        <button id="add-task-btn">Add Task</button>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle-container">
+                    <h3 class="theme-toggle-title">Theme Settings</h3>
+                    <div class="theme-toggle" id="theme-toggle">
+                        <div class="toggle-slider">
+                            <i class="fas fa-moon theme-icon"></i>
+                        </div>
+                    </div>
+                    <p class="theme-text">Toggle between light and dark mode</p>
+                    <button id="pulse-btn" class="pulse" style="background-color: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-top: 20px; font-weight: 600;">
+                        <i class="fas fa-bell"></i> Animate Stats
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>DashboardPro</span>
+            </div>
+            <p>Interactive dashboard with modern design and functionality</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+                <a href="#"><i class="fab fa-codepen"></i></a>
+            </div>
+            <div class="copyright">
+                &copy; 2023 DashboardPro. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            document.getElementById('current-date').textContent = dateString;
+            
+            // Format time
+            const timeString = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // Initialize date and time
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        
+        // Charts
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        const salesChart = new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Sales (in thousands)',
+                    data: [65, 78, 66, 84, 105, 120, 98, 110, 125, 140, 130, 150],
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    borderColor: 'rgba(67, 97, 238, 1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: 'rgba(67, 97, 238, 1)',
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Traffic Chart
+        const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+        const trafficChart = new Chart(trafficCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Direct', 'Social Media', 'Search Engines', 'Email', 'Referrals'],
+                datasets: [{
+                    data: [35, 25, 20, 15, 5],
+                    backgroundColor: [
+                        'rgba(67, 97, 238, 0.9)',
+                        'rgba(247, 37, 133, 0.9)',
+                        'rgba(76, 201, 240, 0.9)',
+                        'rgba(248, 150, 30, 0.9)',
+                        'rgba(58, 12, 163, 0.9)'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                        }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+        
+        // Task Management
+        const taskList = document.getElementById('task-list');
+        const newTaskInput = document.getElementById('new-task-input');
+        const addTaskBtn = document.getElementById('add-task-btn');
+        const taskCount = document.getElementById('task-count');
+        
+        function updateTaskCount() {
+            const totalTasks = document.querySelectorAll('.task-item').length;
+            const completedTasks = document.querySelectorAll('.task-checkbox.checked').length;
+            taskCount.textContent = `${completedTasks}/${totalTasks} tasks`;
+        }
+        
+        // Initialize task count
+        updateTaskCount();
+        
+        // Add task functionality
+        addTaskBtn.addEventListener('click', function() {
+            const taskText = newTaskInput.value.trim();
+            
+            if (taskText) {
+                const taskItem = document.createElement('li');
+                taskItem.className = 'task-item';
+                taskItem.innerHTML = `
+                    <div class="task-checkbox"></div>
+                    <div class="task-text">${taskText}</div>
+                    <div class="delete-task"><i class="fas fa-times"></i></div>
+                `;
+                
+                taskList.appendChild(taskItem);
+                newTaskInput.value = '';
+                updateTaskCount();
+                
+                // Add event listeners to the new task
+                const newCheckbox = taskItem.querySelector('.task-checkbox');
+                const newDeleteBtn = taskItem.querySelector('.delete-task');
+                
+                newCheckbox.addEventListener('click', function() {
+                    const taskTextElement = this.nextElementSibling;
+                    this.classList.toggle('checked');
+                    taskTextElement.classList.toggle('completed');
+                    updateTaskCount();
+                });
+                
+                newDeleteBtn.addEventListener('click', function() {
+                    this.closest('.task-item').remove();
+                    updateTaskCount();
+                });
+            }
+        });
+        
+        // Enter key to add task
+        newTaskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTaskBtn.click();
+            }
+        });
+        
+        // Task checkbox functionality
+        document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', function() {
+                const taskTextElement = this.nextElementSibling;
+                this.classList.toggle('checked');
+                taskTextElement.classList.toggle('completed');
+                updateTaskCount();
+            });
+        });
+        
+        // Delete task functionality
+        document.querySelectorAll('.delete-task').forEach(deleteBtn => {
+            deleteBtn.addEventListener('click', function() {
+                this.closest('.task-item').remove();
+                updateTaskCount();
+            });
+        });
+        
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', function() {
+            this.classList.toggle('active');
+            
+            if (this.classList.contains('active')) {
+                document.body.style.backgroundColor = '#1a1a2e';
+                document.body.style.color = '#f0f0f0';
+                document.querySelectorAll('.chart-container, .tasks-container, .theme-toggle-container, .stat-card, .welcome-card').forEach(card => {
+                    card.style.backgroundColor = '#16213e';
+                    card.style.color = '#f0f0f0';
+                });
+                document.querySelector('.theme-text').textContent = 'Dark mode activated';
+            } else {
+                document.body.style.backgroundColor = '#f5f7fb';
+                document.body.style.color = '#212529';
+                document.querySelectorAll('.chart-container, .tasks-container, .theme-toggle-container, .stat-card, .welcome-card').forEach(card => {
+                    card.style.backgroundColor = 'white';
+                    card.style.color = '#212529';
+                });
+                document.querySelector('.theme-text').textContent = 'Light mode activated';
+            }
+        });
+        
+        // Animate stats button
+        const pulseBtn = document.getElementById('pulse-btn');
+        pulseBtn.addEventListener('click', function() {
+            document.querySelectorAll('.stat-card').forEach(card => {
+                card.classList.add('pulse');
+                
+                // Remove pulse after animation completes
+                setTimeout(() => {
+                    card.classList.remove('pulse');
+                }, 2000);
+            });
+            
+            // Change button text temporarily
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check"></i> Animation Started!';
+            this.style.backgroundColor = '#2ecc71';
+            
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.style.backgroundColor = 'var(--accent)';
+            }, 2000);
+        });
+        
+        // Stat cards hover effect
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
